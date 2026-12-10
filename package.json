@@ -1,0 +1,15 @@
+{
+  "name": "aether-os-proxy",
+  "version": "1.0.0",
+  "description": "AetherOS - Zero-dependency Node.js web proxy wrapped in an interactive desktop OS interface",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["proxy", "web-os", "desktop", "browser"],
+  "license": "MIT"
+}

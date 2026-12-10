@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherOS — Web Proxy Desktop</title>
+  <link rel="icon" id="os-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%235b8cff'/%3E%3Cstop offset='100%25' stop-color='%23a259ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14L48 48H39L32 32L25 48H16L32 14Z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/os-assets/styles/os.css" />
+</head>
+<body class="theme-dark wallpaper-aurora">
+
+  <!-- Boot Splash -->
+  <div id="boot-splash" title="Click to skip">
+    <div class="boot-logo">
+      <div class="boot-orb">A</div>
+      <div class="boot-title">AetherOS</div>
+      <div class="boot-sub">Zero-Trace Proxy Environment</div>
+      <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Lock Screen -->
+  <div id="lock-screen" class="hidden">
+    <div class="lock-card">
+      <div class="lock-time" id="lock-time">12:00</div>
+      <div class="lock-date" id="lock-date">Wednesday</div>
+      <div class="lock-avatar">A</div>
+      <div class="lock-user">Aether User</div>
+      <button id="unlock-btn" class="os-btn primary">Unlock Desktop</button>
+      <div class="lock-hint">Click or press Enter to resume session</div>
+    </div>
+  </div>
+
+  <!-- Desktop Background & Icons -->
+  <div id="desktop">
+    <div class="wallpaper-glow"></div>
+    <div id="desktop-icons"></div>
+  </div>
+
+  <!-- Top System Bar -->
+  <header id="topbar">
+    <div class="topbar-left">
+      <button id="os-menu-btn" class="topbar-pill brand" title="AetherOS Menu">
+        <span class="brand-dot"></span>
+        <span>AetherOS</span>
+      </button>
+      <span id="active-app-label" class="topbar-app-name">Desktop</span>
+    </div>
+
+    <div class="topbar-center">
+      <button id="spotlight-trigger" class="topbar-pill search-pill" title="Spotlight Search (Ctrl+K)">
+        <span class="pill-icon">&#x1F50D;</span>
+        <span>Search apps or enter URL...</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <div id="proxy-status-pill" class="topbar-pill status-pill" title="Proxy Engine Online">
+        <span class="status-dot"></span>
+        <span id="proxy-status-text">Proxy Ready</span>
+      </div>
+      <button id="lock-btn" class="topbar-pill icon-only" title="Lock Screen">&#x1F512;</button>
+      <div id="topbar-clock" class="topbar-clock">--:--</div>
+    </div>
+  </header>
+
+  <!-- OS Dropdown Menu -->
+  <div id="os-menu" class="context-menu hidden">
+    <div class="menu-item" data-action="app:browser">&#x1F310; New Browser Window</div>
+    <div class="menu-item" data-action="app:terminal">&#x1F4BB; Open Terminal</div>
+    <div class="menu-item" data-action="app:monitor">&#x1F4CA; Network Monitor</div>
+    <div class="menu-item" data-action="app:store">&#x1F6CD;&#xFE0F; Web App Hub</div>
+    <div class="menu-item" data-action="app:notes">&#x1F4DD; Notes</div>
+    <div class="menu-item" data-action="app:settings">&#x2699;&#xFE0F; System Settings</div>
+    <div class="menu-sep"></div>
+    <div class="menu-item" data-action="wm:cascade">&#x1FA9F; Cascade Windows</div>
+    <div class="menu-item" data-action="proxy:clear-cookies">&#x1F36A; Clear Proxy Cookies</div>
+    <div class="menu-item" data-action="os:lock">&#x1F512; Lock Screen</div>
+  </div>
+
+  <!-- Desktop Right-Click Context Menu -->
+  <div id="desktop-context-menu" class="context-menu hidden">
+    <div class="menu-item" data-action="app:browser">&#x1F310; Open Proxy Browser</div>
+    <div class="menu-item" data-action="app:terminal">&#x1F4BB; Open Terminal</div>
+    <div class="menu-item" data-action="app:notes">&#x1F4DD; New Note</div>
+    <div class="menu-sep"></div>
+    <div class="menu-item" data-action="wm:cascade">&#x1FA9F; Arrange Windows</div>
+    <div class="menu-item" data-action="os:cycle-wallpaper">&#x1F3A8; Next Wallpaper</div>
+    <div class="menu-item" data-action="app:settings">&#x2699;&#xFE0F; Personalize...</div>
+  </div>
+
+  <!-- Window Layer -->
+  <main id="window-layer"></main>
+
+  <!-- Bottom Floating Dock -->
+  <nav id="dock-wrap">
+    <div id="dock"></div>
+  </nav>
+
+  <!-- Spotlight Quick Launcher -->
+  <div id="spotlight" class="hidden">
+    <div class="spotlight-backdrop"></div>
+    <div class="spotlight-box">
+      <div class="spotlight-input-row">
+        <span class="spotlight-icon">&#x1F50D;</span>
+        <input id="spotlight-input" type="text" placeholder="Type an app name or a URL (e.g. wikipedia.org)..." autocomplete="off" />
+      </div>
+      <div id="spotlight-results"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <script src="/os-assets/js/wm.js"></script>
+  <script src="/os-assets/js/apps/browser.js"></script>
+  <script src="/os-assets/js/apps/terminal.js"></script>
+  <script src="/os-assets/js/apps/monitor.js"></script>
+  <script src="/os-assets/js/apps/settings.js"></script>
+  <script src="/os-assets/js/apps/notes.js"></script>
+  <script src="/os-assets/js/apps/store.js"></script>
+  <script src="/os-assets/js/os.js"></script>
+</body>
+</html>
