@@ -1,0 +1,19 @@
+{
+  "name": "AetherOS",
+  "short_name": "AetherOS",
+  "description": "Original scenic desktop operating system and private web proxy optimized for Chromebooks and iPads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1218",
+  "theme_color": "#0e1218",
+  "icons": [
+    {
+      "src": "/os-assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

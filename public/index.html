@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nordic-slate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AetherOS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0e1218" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/os-assets/icon.svg" />
+  <title>AetherOS</title>
+  <link rel="icon" id="os-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23161a22'/%3E%3Cpath d='M14 5L21.5 14L14 23L6.5 14L14 5Z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/os-assets/styles/os.css" />
+</head>
+<body data-theme="nordic-slate">
+
+  <!-- Boot Splash -->
+  <div id="boot-splash" title="Click to skip">
+    <div class="boot-brand">
+      <span class="boot-mark" id="boot-mark"></span>
+      <span class="boot-word">AetherOS</span>
+    </div>
+  </div>
+
+  <!-- First-Time Split Account Setup Wizard -->
+  <div id="onboarding-overlay" class="modal-backdrop hidden">
+    <div class="onb-split-card">
+      <div class="onb-preview-pane">
+        <div class="onb-badge">AetherOS Desktop</div>
+        <div class="onb-preview-center">
+          <div id="onb-avatar-preview" class="avatar-orb xl">U</div>
+          <div id="onb-name-preview" class="onb-preview-name">Your Profile</div>
+          <div id="onb-theme-preview" class="onb-preview-sub">Nordic Slate</div>
+        </div>
+        <div class="onb-preview-foot">Everything is stored locally in your browser.</div>
+      </div>
+
+      <div class="onb-form-pane">
+        <div class="onb-step-pill">
+          <span class="onb-seg active" data-step="1"></span>
+          <span class="onb-seg" data-step="2"></span>
+        </div>
+
+        <!-- Step 1: Create Profile -->
+        <div class="onb-step" data-step="1">
+          <h1>Create your account</h1>
+          <p class="onb-sub">Set up your desktop username, accent color, and optional passcode.</p>
+
+          <div class="field-group">
+            <label>Avatar Color</label>
+            <div class="onb-colors" id="onb-colors"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="onb-username">Username</label>
+            <input id="onb-username" class="ui-input" type="text" maxlength="24" placeholder="Enter your name..." autocomplete="off" />
+            <div id="onb-err" class="field-err"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="onb-passcode">Passcode (optional)</label>
+            <input id="onb-passcode" class="ui-input" type="password" maxlength="20" placeholder="Leave blank for 1-click unlock" autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Step 2: Desktop Look & Search -->
+        <div class="onb-step hidden" data-step="2">
+          <h1>Desktop look &amp; search</h1>
+          <p class="onb-sub">Pick a scenic wallpaper theme and your default web search engine.</p>
+
+          <div class="field-group">
+            <label>Scenic Theme</label>
+            <div class="onb-themes" id="onb-themes"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Default Search Engine</label>
+            <div class="seg-grid" id="onb-engines">
+              <button class="seg-opt active" data-engine="duckduckgo">DuckDuckGo</button>
+              <button class="seg-opt" data-engine="google">Google</button>
+              <button class="seg-opt" data-engine="brave">Brave</button>
+              <button class="seg-opt" data-engine="bing">Bing</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="onb-actions">
+          <button id="onb-back" class="ui-btn ghost hidden">Back</button>
+          <div style="flex:1;"></div>
+          <button id="onb-next" class="ui-btn primary">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Returning User Lock / Sign-In Screen -->
+  <div id="login-screen" class="modal-backdrop hidden">
+    <div class="login-corner-clock">
+      <div id="login-time" class="login-time">12:00 PM</div>
+      <div id="login-date" class="login-date">Saturday, December 12</div>
+    </div>
+    <div class="login-card">
+      <div id="login-avatar" class="avatar-orb xl">U</div>
+      <div id="login-username" class="login-name">User</div>
+      <div id="login-pin-wrap" class="field-group hidden" style="width:100%;">
+        <input id="login-pin" class="ui-input" type="password" placeholder="Enter passcode" autocomplete="off" style="text-align:center;" />
+        <div id="login-err" class="field-err"></div>
+      </div>
+      <button id="login-btn" class="ui-btn primary" style="width:100%;padding:10px 18px;">Sign in</button>
+      <button id="login-switch-btn" class="ui-link-btn">Create / Switch account</button>
+    </div>
+  </div>
+
+  <!-- Screen Effects Overlays -->
+  <div id="night-light-overlay"></div>
+  <div id="brightness-overlay"></div>
+
+  <!-- Slim Top Status Bar -->
+  <header id="top-bar">
+    <div class="top-left">
+      <button id="top-launcher-btn" class="top-pill brand" title="Activities & Apps (Ctrl+K)">
+        <span id="top-brand-ico" class="top-brand-ico"></span>
+        <span>Aether</span>
+      </button>
+      <div id="ws-switcher" class="ws-switcher" title="Workspaces (Alt+1..4)">
+        <button class="ws-btn active" data-ws="1">1</button>
+        <button class="ws-btn" data-ws="2">2</button>
+        <button class="ws-btn" data-ws="3">3</button>
+        <button class="ws-btn" data-ws="4">4</button>
+      </div>
+      <span id="top-active-title" class="top-active-title">Desktop</span>
+    </div>
+
+    <div class="top-center">
+      <span id="top-clock" class="top-clock">Sat Dec 12 · 12:00 PM</span>
+    </div>
+
+    <div class="top-right">
+      <button id="top-proxy-btn" class="top-pill" title="Proxy Monitor">
+        <span class="status-dot"></span>
+        <span id="top-proxy-text">Proxy</span>
+      </button>
+      <button id="top-qc-btn" class="top-icon-btn" title="Quick Controls"></button>
+      <button id="top-user-btn" class="top-pill user" title="Account">
+        <span id="top-user-avatar" class="avatar-orb xs">U</span>
+        <span id="top-user-name">User</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Open Scenic Desktop Canvas -->
+  <div id="desktop">
+    <div id="desktop-icons"></div>
+    <div id="marquee-box" class="hidden"></div>
+
+    <div class="desktop-ambient-clock">
+      <div id="ambient-time" class="ambient-time">12:00 PM</div>
+      <div id="ambient-date" class="ambient-date">Saturday, Dec 12</div>
+      <button id="ambient-search-btn" class="ambient-search-chip" title="App & Web Launcher (Ctrl+K)">
+        <span id="ambient-search-ico" style="width:14px;height:14px;display:inline-flex;"></span>
+        <span>Quick Search</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktop Right-Click Context Menu -->
+  <div id="desktop-context-menu" class="ui-popover ctx-menu hidden">
+    <div class="ctx-item" data-action="vfs:new-folder">New Folder</div>
+    <div class="ctx-item" data-action="vfs:new-file">New Text File</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="app:explorer">Open File Explorer</div>
+    <div class="ctx-item" data-action="app:vm">Open Virtual Machine</div>
+    <div class="ctx-item" data-action="app:browser">New Browser Window</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="wm:cascade">Arrange Windows</div>
+    <div class="ctx-item" data-action="app:settings">Personalize</div>
+    <div class="ctx-item" data-action="os:lock">Lock Screen</div>
+  </div>
+
+  <!-- Window Layer -->
+  <main id="window-layer">
+    <div id="snap-preview" class="hidden"></div>
+  </main>
+
+  <!-- App Launcher Drawer (Top-Left) -->
+  <section id="app-drawer" class="ui-popover drawer-popover hidden" aria-label="Applications">
+    <div class="drawer-search-wrap">
+      <span id="drawer-search-ico" class="drawer-search-ico"></span>
+      <input id="drawer-search" type="text" placeholder="Search apps, files, or enter URL..." autocomplete="off" />
+    </div>
+    <div id="drawer-grid" class="drawer-grid"></div>
+  </section>
+
+  <!-- Quick Controls Popover (Top-Right) -->
+  <section id="quick-controls" class="ui-popover qc-popover hidden" aria-label="Quick Controls">
+    <div id="qc-grid" class="qc-grid"></div>
+    <div class="qc-slider-row">
+      <span id="qc-sun-ico" class="qc-slider-ico"></span>
+      <input id="qc-brightness" type="range" min="45" max="100" value="100" title="Display Brightness" />
+    </div>
+    <div class="qc-footer">
+      <span id="qc-proxy-status" class="qc-status-text">Proxy Ready</span>
+      <button id="qc-open-settings" class="ui-btn small">All Settings</button>
+    </div>
+  </section>
+
+  <!-- Profile Popover (Top-Right) -->
+  <section id="profile-menu" class="ui-popover profile-popover hidden" aria-label="Profile">
+    <div class="pm-head">
+      <div id="pm-avatar" class="avatar-orb">U</div>
+      <div>
+        <div id="pm-username" style="font-weight:700;font-size:14px;">User</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Local Account</div>
+      </div>
+    </div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" id="pm-account-btn">Account Settings</div>
+    <div class="ctx-item" id="pm-lock-btn">Lock Screen</div>
+    <div class="ctx-item" id="pm-reset-btn">Switch / Reset Account</div>
+  </section>
+
+  <!-- Compact Floating Icon-Only Bottom Dock -->
+  <nav id="floating-dock" aria-label="Desktop Dock">
+    <div id="dock-nav" class="floating-dock-inner"></div>
+  </nav>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <script src="/os-assets/js/icons.js"></script>
+  <script src="/os-assets/js/vfs.js"></script>
+  <script src="/os-assets/js/wm.js"></script>
+  <script src="/os-assets/js/apps/browser.js"></script>
+  <script src="/os-assets/js/apps/explorer.js"></script>
+  <script src="/os-assets/js/apps/vm.js"></script>
+  <script src="/os-assets/js/apps/calculator.js"></script>
+  <script src="/os-assets/js/apps/terminal.js"></script>
+  <script src="/os-assets/js/apps/monitor.js"></script>
+  <script src="/os-assets/js/apps/settings.js"></script>
+  <script src="/os-assets/js/apps/notes.js"></script>
+  <script src="/os-assets/js/apps/store.js"></script>
+  <script src="/os-assets/js/apps/games/sfx.js"></script>
+  <script src="/os-assets/js/apps/games/pack1.js"></script>
+  <script src="/os-assets/js/apps/games/pack2.js"></script>
+  <script src="/os-assets/js/apps/games/pack3.js"></script>
+  <script src="/os-assets/js/apps/games.js"></script>
+  <script src="/os-assets/js/os.js"></script>
+</body>
+</html>
